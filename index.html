@@ -1,0 +1,84 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MercaGo Global</title>
+<style>
+body {
+ margin: 0;
+ font-family: Arial, sans-serif;
+ background: #f4f6f9;
+ color: #222;
+}
+header {
+ background: #0759c7;
+ color: white;
+ padding: 25px;
+ text-align: center;
+}
+main {
+ padding: 20px;
+ text-align: center;
+}
+input {
+ width: 85%;
+ padding: 14px;
+ border: 1px solid #ccc;
+ border-radius: 10px;
+}
+button {
+ background: #079447;
+ color: white;
+ border: none;
+ padding: 15px 25px;
+ border-radius: 10px;
+ font-size: 16px;
+}
+.categorias {
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 12px;
+ margin: 25px 0;
+}
+.categoria {
+ background: white;
+ padding: 25px 10px;
+ border-radius: 12px;
+ box-shadow: 0 2px 5px #ddd;
+}
+footer {
+ text-align: center;
+ padding: 25px;
+ color: #666;
+}
+</style>
+</head>
+<body>
+<header>
+<h1>MercaGo Global</h1>
+<p>Compra, vende y conecta con el mundo</p>
+</header>
+<main>
+<h2>Encuentra lo que necesitas</h2>
+<input type="search" placeholder="Buscar productos...">
+<div class="categorias">
+<div class="categoria">🚗 Vehículos</div>
+<div class="categoria">🏠 Propiedades</div>
+<div class="categoria">📱 Electrónica</div>
+<div class="categoria">👕 Ropa</div>
+<div class="categoria">🛠️ Herramientas</div>
+<div class="categoria">📦 Otros productos</div>
+</div>
+<button onclick="alert('Próximamente podrás publicar tus productos')">
++ Publicar producto
+</button>
+<h2>Productos recientes</h2>
+<p>Próximamente nuevas publicaciones.</p>
+</main>
+<footer>
+© 2026 MercaGo Global
+</footer>
+</body>
+</html>
