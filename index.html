@@ -5,20 +5,22 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MercaGo Global</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f4f6f8}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f5f4;color:#222}
 header{background:#087f5b;color:white;padding:25px;text-align:center}
 h1{margin:0}
 main{max-width:1000px;margin:auto;padding:16px}
-input,select,textarea,button{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:8px;font-size:16px}
-button{background:#087f5b;color:white;border:0;font-weight:bold;cursor:pointer}
-form,article{background:white;padding:16px;border-radius:12px;margin-bottom:15px}
+input,select,textarea,button{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:8px;font-size:16px}
+button{background:#087f5b;color:white;border:0;cursor:pointer}
+section,form,article{background:white;padding:16px;border-radius:12px;margin-bottom:15px}
 #productos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:15px}
 article img{width:100%;height:200px;object-fit:cover;border-radius:8px}
 .precio{color:#087f5b;font-size:24px;font-weight:bold}
 a{display:block;background:#128c4a;color:white;padding:12px;text-align:center;text-decoration:none;border-radius:8px}
 footer{text-align:center;padding:20px;color:#666}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -27,76 +29,178 @@ footer{text-align:center;padding:20px;color:#666}
 <p>Compra y vende sin fronteras</p>
 </header>
 <main>
-<input id="buscar" placeholder="Buscar productos...">
-<button onclick="document.getElementById('formulario').hidden=false">+ Publicar producto</button>
+
+<section id="cuenta">
+<h2>Mi cuenta</h2>
+<input id="correo" type="email" placeholder="Correo electrónico">
+<input id="clave" type="password" placeholder="Contraseña" minlength="6">
+<button onclick="registrar()">Crear cuenta</button>
+<button onclick="entrar()">Iniciar sesión</button>
+</section>
+
+<section id="sesion" hidden>
+<p id="usuario"></p>
+<button onclick="salir()">Cerrar sesión</button>
+</section>
+
+<button onclick="abrirFormulario()">+ Publicar producto</button>
 
 <form id="formulario" hidden>
 <h2>Publicar producto</h2>
 <input id="nombre" placeholder="Nombre del producto" required>
-<input id="precio" type="number" min="0" step="0.01" placeholder="Precio en dólares" required>
-<select id="categoria">
-<option>Electrónica</option>
+<input id="precio" type="number" min="0" step="0.01" placeholder="Precio en USD" required>
+
+<select id="categoria" required>
+<option value="">Seleccionar categoría</option>
 <option>Vehículos</option>
-<option>Ropa</option>
+<option>Electrónica</option>
 <option>Hogar</option>
+<option>Ropa</option>
 <option>Herramientas</option>
+<option>Propiedades</option>
 <option>Otros</option>
 </select>
-<select id="estado">
+
+<select id="condicion">
 <option>Nuevo</option>
 <option>Usado</option>
 </select>
+
 <textarea id="descripcion" placeholder="Descripción" required></textarea>
 <input id="ubicacion" placeholder="Ciudad y país" required>
 <input id="telefono" type="tel" placeholder="WhatsApp con código de país" required>
 <label>Fotografía del producto</label>
-<input id="foto" type="file" accept="image/*">
-<button type="submit">Publicar ahora</button>
+<input id="foto" type="file" accept="image/jpeg,image/png,image/webp">
+<p>Tu número de WhatsApp será público.</p>
+<button id="publicar" type="submit">Publicar ahora</button>
 </form>
 
+<input id="buscar" placeholder="Buscar productos...">
 <h2>Productos disponibles</h2>
+<p id="mensaje" role="status"></p>
 <div id="productos"></div>
 </main>
+
 <footer>MercaGo Global © 2026</footer>
+
 <script>
-const $=id=>document.getElementById(id);
-let lista=JSON.parse(localStorage.getItem('mercago')||'[]');
+const db = supabase.createClient(
+'https://oxepmzpxomcfkmhgofcu.supabase.co',
+'sb_publishable_u022XvjG9URoWWUEDo-f3A_7ONDKoL7'
+);
+
+const $ = id => document.getElementById(id);
+let lista = [];
+let usuario = null;
+
+async function registrar(){
+const {data,error} = await db.auth.signUp({
+email:$('correo').value.trim(),
+password:$('clave').value
+});
+if(error) return alert(error.message);
+alert(data.session ? 'Cuenta creada.' : 'Revisa tu correo para confirmar tu cuenta.');
+}
+
+async function entrar(){
+const {error} = await db.auth.signInWithPassword({
+email:$('correo').value.trim(),
+password:$('clave').value
+});
+if(error) return alert(error.message);
+}
+
+async function salir(){
+const {error} = await db.auth.signOut();
+if(error) alert(error.message);
+}
+
+db.auth.onAuthStateChange((evento,sesion)=>{
+usuario = sesion?.user || null;
+$('cuenta').hidden = !!usuario;
+$('sesion').hidden = !usuario;
+$('usuario').textContent = usuario ? usuario.email : '';
+if(!usuario) $('formulario').hidden = true;
+});
+
+function abrirFormulario(){
+if(!usuario){
+alert('Primero crea una cuenta o inicia sesión.');
+return;
+}
+$('formulario').hidden = !$('formulario').hidden;
+}
+
+async function cargar(){
+const {data,error} = await db.from('productos')
+.select('*')
+.order('created_at',{ascending:false});
+
+if(error){
+$('mensaje').textContent = 'Error: '+error.message;
+return;
+}
+$('mensaje').textContent = '';
+lista = data || [];
+mostrar();
+}
 
 function mostrar(){
-$('productos').replaceChildren();
-const filtro=$('buscar').value.toLowerCase();
-const resultados=lista.filter(p=>
-(p.nombre+' '+p.categoria+' '+p.descripcion).toLowerCase().includes(filtro));
+const contenedor = $('productos');
+contenedor.replaceChildren();
+
+const filtro = $('buscar').value.toLowerCase();
+const resultados = lista.filter(p =>
+[p.nombre,p.categoria,p.descripcion,p.ubicacion]
+.join(' ').toLowerCase().includes(filtro)
+);
+
 if(!resultados.length){
-$('productos').textContent='No hay productos disponibles.';
+contenedor.textContent = 'No hay productos disponibles.';
+return;
 }
+
 resultados.forEach(p=>{
-const tarjeta=document.createElement('article');
-if(p.foto){
-const img=document.createElement('img');
-img.src=p.foto;
+const tarjeta = document.createElement('article');
+
+if(p.imagen){
+try{
+const url = new URL(p.imagen);
+if(url.origin === 'https://oxepmzpxomcfkmhgofcu.supabase.co'){
+const img = document.createElement('img');
+img.src = url.href;
+img.alt = p.nombre;
+img.loading = 'lazy';
 tarjeta.append(img);
 }
-const campos=[
-['h2',p.nombre],
-['p','$'+Number(p.precio).toFixed(2),'precio'],
-['p',p.categoria+' | '+p.estado],
-['p',p.descripcion],
-['p',p.ubicacion]
-];
-campos.forEach(([tag,valor,clase])=>{
-const el=document.createElement(tag);
-el.textContent=valor;
-if(clase)el.className=clase;
-tarjeta.append(el);
+}catch(e){}
+}
+
+const titulo = document.createElement('h3');
+titulo.textContent = p.nombre;
+tarjeta.append(titulo);
+
+const precio = document.createElement('p');
+precio.className = 'precio';
+precio.textContent = '$'+Number(p.precio).toFixed(2)+' USD';
+tarjeta.append(precio);
+
+[p.categoria,p.condicion,p.descripcion,p.ubicacion].forEach(valor=>{
+const texto = document.createElement('p');
+texto.textContent = valor || '';
+tarjeta.append(texto);
 });
-const enlace=document.createElement('a');
-enlace.href='https://wa.me/'+p.telefono+'?text='+encodeURIComponent('Hola, me interesa '+p.nombre);
-enlace.textContent='Contactar vendedor';
-enlace.target='_blank';
-enlace.rel='noopener noreferrer';
+
+const telefono = String(p.telefono || '').replace(/\D/g,'');
+if(telefono.length>=8 && telefono.length<=15){
+const enlace = document.createElement('a');
+enlace.href = 'https://wa.me/'+telefono+'?text='+encodeURIComponent('Hola, me interesa '+p.nombre);
+enlace.textContent = 'Contactar por WhatsApp';
+enlace.target = '_blank';
+enlace.rel = 'noopener noreferrer';
 tarjeta.append(enlace);
-$('productos').append(tarjeta);
+}
+contenedor.append(tarjeta);
 });
 }
 
@@ -104,50 +208,66 @@ $('buscar').addEventListener('input',mostrar);
 
 $('formulario').addEventListener('submit',async e=>{
 e.preventDefault();
-const telefono=$('telefono').value.replace(/\D/g,'');
-if(telefono.length<8||telefono.length>15){
-alert('Escribe un número con código de país válido.');
-return;
+
+if(!usuario) return alert('Inicia sesión primero.');
+
+const telefono = $('telefono').value.replace(/\D/g,'');
+if(telefono.length<8 || telefono.length>15){
+return alert('Escribe un número válido con código de país.');
 }
-let foto='';
-const archivo=$('foto').files[0];
+
+const archivo = $('foto').files[0];
+if(archivo && archivo.size>5*1024*1024){
+return alert('La fotografía debe pesar menos de 5 MB.');
+}
+
+$('publicar').disabled = true;
+$('publicar').textContent = 'Publicando...';
+
+try{
+let imagen = '';
+
 if(archivo){
-if(archivo.size>2000000){
-alert('Selecciona una fotografía menor de 2 MB.');
-return;
+const tipos = {'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
+const extension = tipos[archivo.type];
+if(!extension) throw new Error('Formato de imagen no permitido.');
+
+const ruta = usuario.id+'/'+crypto.randomUUID()+'.'+extension;
+
+const {error} = await db.storage.from('imagenes').upload(ruta,archivo);
+if(error) throw error;
+
+imagen = db.storage.from('imagenes').getPublicUrl(ruta).data.publicUrl;
 }
-foto=await new Promise((resolve,reject)=>{
-const lector=new FileReader();
-lector.onload=()=>resolve(lector.result);
-lector.onerror=reject;
-lector.readAsDataURL(archivo);
-});
-}
-const producto={
-nombre:$('nombre').value,
-precio:$('precio').value,
+
+const {error} = await db.from('productos').insert({
+nombre:$('nombre').value.trim(),
+precio:Number($('precio').value),
 categoria:$('categoria').value,
-estado:$('estado').value,
+condicion:$('condicion').value,
 descripcion:$('descripcion').value,
 ubicacion:$('ubicacion').value,
-telefono,
-foto
-};
-try{
-const nueva=[producto,...lista];
-localStorage.setItem('mercago',JSON.stringify(nueva));
-lista=nueva;
-}catch(error){
-alert('No hay suficiente espacio para guardar el producto.');
-return;
-}
-$('formulario').reset();
-$('formulario').hidden=true;
-$('buscar').value='';
-mostrar();
-alert('Producto publicado en este navegador.');
+telefono:telefono,
+imagen:imagen
 });
-mostrar();
+
+if(error) throw error;
+
+$('formulario').reset();
+$('formulario').hidden = true;
+$('buscar').value = '';
+await cargar();
+alert('Producto publicado correctamente.');
+
+}catch(error){
+alert('Error al publicar: '+error.message);
+}finally{
+$('publicar').disabled = false;
+$('publicar').textContent = 'Publicar ahora';
+}
+});
+
+cargar();
 </script>
 </body>
 </html>
