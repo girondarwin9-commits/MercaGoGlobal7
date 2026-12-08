@@ -3,111 +3,151 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MercaGo Global</title>
 <style>
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f4f6f8;
-}
-header {
-  background: #087f5b;
-  color: white;
-  padding: 25px;
-  text-align: center;
-}
-h1 {
-  margin: 0;
-}
-main {
-  padding: 20px;
-  max-width: 1000px;
-  margin: auto;
-}
-input {
-  width: 100%;
-  padding: 15px;
-  box-sizing: border-box;
-  border: 1px solid #ccc;
-  border-radius: 10px;
-  font-size: 16px;
-}
-button {
-  background: #087f5b;
-  color: white;
-  border: none;
-  padding: 15px;
-  border-radius: 10px;
-  font-size: 16px;
-  cursor: pointer;
-}
-.publicar {
-  width: 100%;
-  margin-top: 15px;
-}
-.categorias {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-}
-.categoria {
-  background: white;
-  padding: 25px 10px;
-  text-align: center;
-  border-radius: 12px;
-  box-shadow: 0 2px 6px #ddd;
-}
-.productos {
-  background: white;
-  padding: 25px;
-  border-radius: 12px;
-  text-align: center;
-}
-footer {
-  text-align: center;
-  padding: 25px;
-  color: #666;
-}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6f8}
+header{background:#087f5b;color:white;padding:25px;text-align:center}
+h1{margin:0}
+main{max-width:1000px;margin:auto;padding:16px}
+input,select,textarea,button{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:8px;font-size:16px}
+button{background:#087f5b;color:white;border:0;font-weight:bold;cursor:pointer}
+form,article{background:white;padding:16px;border-radius:12px;margin-bottom:15px}
+#productos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:15px}
+article img{width:100%;height:200px;object-fit:cover;border-radius:8px}
+.precio{color:#087f5b;font-size:24px;font-weight:bold}
+a{display:block;background:#128c4a;color:white;padding:12px;text-align:center;text-decoration:none;border-radius:8px}
+footer{text-align:center;padding:20px;color:#666}
 </style>
 </head>
 <body>
-
 <header>
 <h1>MercaGo Global</h1>
 <p>Compra y vende sin fronteras</p>
 </header>
-
 <main>
+<input id="buscar" placeholder="Buscar productos...">
+<button onclick="document.getElementById('formulario').hidden=false">+ Publicar producto</button>
 
-<input type="search" placeholder="¿Qué estás buscando?">
+<form id="formulario" hidden>
+<h2>Publicar producto</h2>
+<input id="nombre" placeholder="Nombre del producto" required>
+<input id="precio" type="number" min="0" step="0.01" placeholder="Precio en dólares" required>
+<select id="categoria">
+<option>Electrónica</option>
+<option>Vehículos</option>
+<option>Ropa</option>
+<option>Hogar</option>
+<option>Herramientas</option>
+<option>Otros</option>
+</select>
+<select id="estado">
+<option>Nuevo</option>
+<option>Usado</option>
+</select>
+<textarea id="descripcion" placeholder="Descripción" required></textarea>
+<input id="ubicacion" placeholder="Ciudad y país" required>
+<input id="telefono" type="tel" placeholder="WhatsApp con código de país" required>
+<label>Fotografía del producto</label>
+<input id="foto" type="file" accept="image/*">
+<button type="submit">Publicar ahora</button>
+</form>
 
-<button class="publicar" onclick="alert('Próximamente podrás publicar tus productos')">
-+ Publicar producto
-</button>
-
-<h2>Categorías</h2>
-
-<div class="categorias">
-<div class="categoria">🚗 Vehículos</div>
-<div class="categoria">📱 Electrónica</div>
-<div class="categoria">🏠 Inmuebles</div>
-<div class="categoria">👕 Ropa</div>
-<div class="categoria">🛠️ Herramientas</div>
-<div class="categoria">📦 Otros productos</div>
-</div>
-
-<h2>Productos recientes</h2>
-
-<div class="productos">
-<p>Próximamente encontrarás productos disponibles.</p>
-</div>
-
+<h2>Productos disponibles</h2>
+<div id="productos"></div>
 </main>
+<footer>MercaGo Global © 2026</footer>
+<script>
+const $=id=>document.getElementById(id);
+let lista=JSON.parse(localStorage.getItem('mercago')||'[]');
 
-<footer>
-© 2026 MercaGo Global
-</footer>
+function mostrar(){
+$('productos').replaceChildren();
+const filtro=$('buscar').value.toLowerCase();
+const resultados=lista.filter(p=>
+(p.nombre+' '+p.categoria+' '+p.descripcion).toLowerCase().includes(filtro));
+if(!resultados.length){
+$('productos').textContent='No hay productos disponibles.';
+}
+resultados.forEach(p=>{
+const tarjeta=document.createElement('article');
+if(p.foto){
+const img=document.createElement('img');
+img.src=p.foto;
+tarjeta.append(img);
+}
+const campos=[
+['h2',p.nombre],
+['p','$'+Number(p.precio).toFixed(2),'precio'],
+['p',p.categoria+' | '+p.estado],
+['p',p.descripcion],
+['p',p.ubicacion]
+];
+campos.forEach(([tag,valor,clase])=>{
+const el=document.createElement(tag);
+el.textContent=valor;
+if(clase)el.className=clase;
+tarjeta.append(el);
+});
+const enlace=document.createElement('a');
+enlace.href='https://wa.me/'+p.telefono+'?text='+encodeURIComponent('Hola, me interesa '+p.nombre);
+enlace.textContent='Contactar vendedor';
+enlace.target='_blank';
+enlace.rel='noopener noreferrer';
+tarjeta.append(enlace);
+$('productos').append(tarjeta);
+});
+}
 
+$('buscar').addEventListener('input',mostrar);
+
+$('formulario').addEventListener('submit',async e=>{
+e.preventDefault();
+const telefono=$('telefono').value.replace(/\D/g,'');
+if(telefono.length<8||telefono.length>15){
+alert('Escribe un número con código de país válido.');
+return;
+}
+let foto='';
+const archivo=$('foto').files[0];
+if(archivo){
+if(archivo.size>2000000){
+alert('Selecciona una fotografía menor de 2 MB.');
+return;
+}
+foto=await new Promise((resolve,reject)=>{
+const lector=new FileReader();
+lector.onload=()=>resolve(lector.result);
+lector.onerror=reject;
+lector.readAsDataURL(archivo);
+});
+}
+const producto={
+nombre:$('nombre').value,
+precio:$('precio').value,
+categoria:$('categoria').value,
+estado:$('estado').value,
+descripcion:$('descripcion').value,
+ubicacion:$('ubicacion').value,
+telefono,
+foto
+};
+try{
+const nueva=[producto,...lista];
+localStorage.setItem('mercago',JSON.stringify(nueva));
+lista=nueva;
+}catch(error){
+alert('No hay suficiente espacio para guardar el producto.');
+return;
+}
+$('formulario').reset();
+$('formulario').hidden=true;
+$('buscar').value='';
+mostrar();
+alert('Producto publicado en este navegador.');
+});
+mostrar();
+</script>
 </body>
 </html>
