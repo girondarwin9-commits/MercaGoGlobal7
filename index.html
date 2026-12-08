@@ -1,4 +1,4 @@
-
+ 
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -7,78 +7,107 @@
 <title>MercaGo Global</title>
 <style>
 body {
- margin: 0;
- font-family: Arial, sans-serif;
- background: #f4f6f9;
- color: #222;
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f6f8;
 }
 header {
- background: #0759c7;
- color: white;
- padding: 25px;
- text-align: center;
+  background: #087f5b;
+  color: white;
+  padding: 25px;
+  text-align: center;
+}
+h1 {
+  margin: 0;
 }
 main {
- padding: 20px;
- text-align: center;
+  padding: 20px;
+  max-width: 1000px;
+  margin: auto;
 }
 input {
- width: 85%;
- padding: 14px;
- border: 1px solid #ccc;
- border-radius: 10px;
+  width: 100%;
+  padding: 15px;
+  box-sizing: border-box;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  font-size: 16px;
 }
 button {
- background: #079447;
- color: white;
- border: none;
- padding: 15px 25px;
- border-radius: 10px;
- font-size: 16px;
+  background: #087f5b;
+  color: white;
+  border: none;
+  padding: 15px;
+  border-radius: 10px;
+  font-size: 16px;
+  cursor: pointer;
+}
+.publicar {
+  width: 100%;
+  margin-top: 15px;
 }
 .categorias {
- display: grid;
- grid-template-columns: 1fr 1fr;
- gap: 12px;
- margin: 25px 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
 }
 .categoria {
- background: white;
- padding: 25px 10px;
- border-radius: 12px;
- box-shadow: 0 2px 5px #ddd;
+  background: white;
+  padding: 25px 10px;
+  text-align: center;
+  border-radius: 12px;
+  box-shadow: 0 2px 6px #ddd;
+}
+.productos {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  text-align: center;
 }
 footer {
- text-align: center;
- padding: 25px;
- color: #666;
+  text-align: center;
+  padding: 25px;
+  color: #666;
 }
 </style>
 </head>
 <body>
+
 <header>
 <h1>MercaGo Global</h1>
-<p>Compra, vende y conecta con el mundo</p>
+<p>Compra y vende sin fronteras</p>
 </header>
+
 <main>
-<h2>Encuentra lo que necesitas</h2>
-<input type="search" placeholder="Buscar productos...">
+
+<input type="search" placeholder="¿Qué estás buscando?">
+
+<button class="publicar" onclick="alert('Próximamente podrás publicar tus productos')">
++ Publicar producto
+</button>
+
+<h2>Categorías</h2>
+
 <div class="categorias">
 <div class="categoria">🚗 Vehículos</div>
-<div class="categoria">🏠 Propiedades</div>
 <div class="categoria">📱 Electrónica</div>
+<div class="categoria">🏠 Inmuebles</div>
 <div class="categoria">👕 Ropa</div>
 <div class="categoria">🛠️ Herramientas</div>
 <div class="categoria">📦 Otros productos</div>
 </div>
-<button onclick="alert('Próximamente podrás publicar tus productos')">
-+ Publicar producto
-</button>
+
 <h2>Productos recientes</h2>
-<p>Próximamente nuevas publicaciones.</p>
+
+<div class="productos">
+<p>Próximamente encontrarás productos disponibles.</p>
+</div>
+
 </main>
+
 <footer>
 © 2026 MercaGo Global
 </footer>
+
 </body>
 </html>
